@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>iPage.ai — FAQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF5A1A;
+    --orange-bg: #ffe8e0;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --card-bg: #ffffff;
+    --radius: 1rem;
+    --ease: cubic-bezier(0.16,1,0.3,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    /* 截图背景：左侧蓝紫渐变，向右过渡到浅灰白 */
+    background:
+      radial-gradient(ellipse 70% 80% at -5% 55%, #c9d9ff 0%, #dce8ff 25%, transparent 65%),
+      radial-gradient(ellipse 50% 60% at 105% 20%, #e0e8ff 0%, transparent 55%),
+      #f0f4fc;
+    min-height: 100vh;
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  .faq-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 2rem 6rem;
+    position: relative;
+  }
+
+  /* Star deco */
+  .deco-star {
+    position: absolute;
+    right: 1.5rem;
+    top: 4.5rem;
+    width: 36px; height: 36px;
+    color: #FFBD1B;
+    pointer-events: none;
+  }
+
+  /* Header */
+  .faq-eyebrow {
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 0.75rem;
+  }
+
+  .faq-title {
+    text-align: center;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 2.5rem;
+    line-height: 1.2;
+  }
+
+  /* Tabs */
+  .faq-tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .tab-btn {
+    background: rgba(255,255,255,0.75);
+    border: 1.5px solid var(--border);
+    border-radius: 2rem;
+    padding: 0.5rem 1.35rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+    backdrop-filter: blur(4px);
+  }
+  .tab-btn:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+    background: rgba(255,255,255,0.95);
+  }
+  .tab-btn.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* Panels */
+  .faq-panel { display: none; }
+  .faq-panel.active { display: block; }
+
+  /* 2-col grid */
+  .faq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+  }
+
+  /* Card */
+  .faq-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 14px rgba(80,100,200,0.07);
+    overflow: hidden;
+    transition: box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
+  }
+  .faq-card:hover {
+    box-shadow: 0 6px 28px rgba(80,100,200,0.12);
+    transform: translateY(-1px);
+  }
+
+  .faq-question {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.3rem 1.4rem;
+    background: none;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: color 0.2s var(--ease);
+  }
+  .faq-question:hover { color: var(--orange); }
+
+  .faq-icon-wrap {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--orange-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s var(--ease);
+  }
+  .faq-icon-wrap svg {
+    width: 13px; height: 13px;
+    stroke: var(--orange);
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    fill: none;
+    transition: transform 0.22s var(--ease), stroke 0.2s;
+  }
+  .faq-question.open .faq-icon-wrap { background: var(--orange); }
+  .faq-question.open .faq-icon-wrap svg { stroke: #fff; transform: rotate(45deg); }
+
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.38s var(--ease);
+  }
+  .faq-answer-inner {
+    padding: 1rem 1.4rem 1.3rem;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    line-height: 1.7;
+  }
+  .faq-answer-inner p + p { margin-top: 0.7rem; }
+
+  a { color: var(--orange); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  @media (max-width: 680px) {
+    .faq-grid { grid-template-columns: 1fr; }
+    .deco-star { display: none; }
+    .faq-section { padding: 3rem 1rem 4rem; }
+  }
+</style>
+</head>
+<body>
+<section class="faq-section">
+
+  <svg class="deco-star" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2c.3 0 .5.2.6.4l2.4 7.4h7.7c.3 0 .5.2.6.4.1.3 0 .6-.2.7l-6.2 4.5 2.4 7.4c.1.3 0 .6-.2.7-.3.2-.6.1-.8-.1L12 18.8l-6.3 4.6c-.2.2-.5.2-.8.1-.2-.2-.3-.5-.2-.7l2.4-7.4-6.2-4.5c-.3-.2-.3-.5-.2-.7.1-.3.4-.4.6-.4h7.7L11.4 2.4c.1-.2.3-.4.6-.4z"/>
+  </svg>
+
+  <p class="faq-eyebrow">Frequently Ask Question</p>
+  <h2 class="faq-title">You ask? We Answer</h2>
+
+  <div class="faq-tabs">
+    <button class="tab-btn active" data-target="gs">Getting Started</button>
+    <button class="tab-btn" data-target="ce">Creating &amp; Editing</button>
+    <button class="tab-btn" data-target="dp">Downloading &amp; Printing</button>
+    <button class="tab-btn" data-target="ap">Account &amp; Pricing</button>
+  </div>
+
+  <!-- ══ GETTING STARTED ══ -->
+  <div class="faq-panel active" id="gs">
+    <div class="faq-grid">
+
+      <div class="faq-card">
+        <button class="faq-question">What is iPage.ai?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>iPage.ai is an AI coloring page generator built for creators who need professional results without the manual work. Type a description or upload a photo, and iPage.ai instantly produces clean, print-ready coloring pages — whether you're making a one-off gift, a themed children's coloring book, or a full Amazon KDP catalog. No design background required.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">Can I use iPage.ai's AI coloring page generator on PC and mobile?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Yes — iPage.ai runs completely in the browser, so the AI coloring page generator is accessible from any device: desktop, laptop, tablet, or phone. No downloads, no installs. You can generate a quick coloring page on mobile or build a full coloring book on desktop with the same tools. For multi-page coloring book projects, a desktop browser gives the smoothest workflow.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">Is the AI coloring page generator safe to use?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Completely. iPage.ai protects your content with encrypted storage, and your generated coloring pages are never shared or displayed publicly without your consent. Members can switch on Privacy Mode so that every coloring page they create stays visible only to them — keeping your creative work secure from idea to publication.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">How many free coloring pages do new users get each month?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>New iPage.ai users get a free monthly credit allowance to try the AI coloring page generator right away — no credit card needed. Credits refresh every month, so there's always a way to generate coloring pages for free. Need more volume or advanced tools like Batch Mode, Upscale for Print, or the KDP Builder? Paid plans scale with your coloring page output.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">How do I start creating coloring pages on iPage.ai?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Create a free account, open the dashboard, and pick your mode. Text to Coloring Page lets you describe any scene and generate a coloring page instantly. Photo to Coloring Page converts an uploaded image into a clean line-art coloring page. The AI Coloring Book Generator takes a character or story concept and builds a full multi-page coloring book — all guided step by step, no prior experience needed.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">Can I use my coloring pages for commercial purposes like Amazon KDP?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Yes. Every coloring page generated on an iPage.ai paid plan comes with a 100% commercial license — fully approved for Amazon KDP listings, Etsy shops, print-on-demand stores, and digital downloads. The built-in KDP Builder formats your coloring book to Amazon's exact print specs, so you can go from generated coloring pages to a live listing without extra editing steps.</p>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ CREATING & EDITING ══ -->
+  <div class="faq-panel" id="ce">
+    <div class="faq-grid">
+
+      <div class="faq-card">
+        <button class="faq-question">What happens to my credits if a generation fails?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>If the AI coloring page generator hits an error and a coloring page doesn't complete, those credits are automatically returned to your iPage.ai account — you're never billed for a failed attempt. Notice a credit gap after a failed coloring page? Reach out to our support team and we'll sort it out fast.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">Can I pick different styles or age levels for my coloring pages?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Yes. When generating coloring pages or building a coloring book, you can select the target age group to tailor the complexity and style of the output — whether that's simple shapes for young children or intricate patterns for adults.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">Does iPage.ai support KDP-ready coloring book publishing?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Yes. iPage.ai's KDP Builder automatically formats your coloring book pages to Amazon KDP's standard print specs — correct dimensions, bleed margins, and file format included. Once your coloring pages are generated and arranged, export a publish-ready PDF straight from the platform. It's one of the most complete AI coloring page generator tools for self-publishers who want no upload rejections.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">How do I remove watermarks or boost coloring page quality?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Watermark removal and image upscaling are included in iPage.ai paid plans. Just toggle the watermark off in your coloring page download settings. The Upscale for Print feature sharpens every coloring page to a higher resolution — essential for crisp, professional print quality on Amazon KDP or Etsy print-on-demand products.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">Can I batch-generate multiple coloring pages at once?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Absolutely. iPage.ai's Batch Mode lets you upload once and generate hundreds of unique coloring pages automatically — no repetitive manual work. Whether you're producing a themed coloring book series or stocking an Etsy shop, the AI coloring page generator keeps style consistent across every page at scale.</p>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ DOWNLOADING & PRINTING ══ -->
+  <div class="faq-panel" id="dp">
+    <div class="faq-grid">
+
+      <div class="faq-card">
+        <button class="faq-question">Where are my previously created coloring books?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Every coloring page and coloring book you've generated is saved under Dashboard → My Creations. Can't spot a project? Scroll down — your creations are stored chronologically, oldest at the bottom.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">Will my creation history be saved if I cancel my subscription?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Yes. Every coloring page and coloring book you've ever created on iPage.ai is permanently stored in your account — cancelling a subscription never deletes your work. Your full generation history stays accessible in My Creations regardless of your plan status.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">What resolution are the downloaded coloring pages? Are they print-quality?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>The High Quality Print option (Hobby plan and above) generates coloring pages at 1024 × 1528 px — great for standard 8.5×11" printing at 120+ DPI. For Amazon KDP at 300 DPI, use the Upscale for Print feature: without the 3:2 ratio selected, output is 687 × 1024 px; with Upscale for Print enabled, every coloring page reaches 2748 × 4096 px for sharp, press-ready results.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">What file formats can I download?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>iPage.ai supports two download formats: PNG for individual high-resolution coloring pages, and PDF for complete multi-page coloring book exports. PDF is the recommended choice for Amazon KDP uploads — it locks in page dimensions and print layout exactly as intended.</p>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ ACCOUNT & PRICING ══ -->
+  <div class="faq-panel" id="ap">
+    <div class="faq-grid">
+
+      <div class="faq-card">
+        <button class="faq-question">What's included in the free plan vs. premium plans?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Free users get a monthly credit allocation to explore the AI coloring page generator and create coloring pages without a credit card. Paid plans — Starter, Hobby, Professional, and Business — unlock higher monthly credit caps, Batch Mode, commercial licensing, Upscale for Print, watermark removal, and the KDP Builder. Visit the <a href="https://www.ipage.ai/pricing" target="_blank" rel="noopener noreferrer">pricing page</a> to compare all plans.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">How does the pricing work for generating unlimited coloring pages?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>iPage.ai plans are credit-based — each coloring page generation uses a number of credits depending on the quality and format you select. Higher-tier plans deliver more credits per cycle and unlock pro tools: Batch Mode for bulk coloring page creation, Upscale for Print for KDP-ready resolution, and the built-in KDP Builder. See the full breakdown on the <a href="https://www.ipage.ai/pricing" target="_blank" rel="noopener noreferrer">pricing page</a>.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">Can I cancel or change my plan anytime?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Yes — upgrade, downgrade, or cancel your iPage.ai subscription at any time from your account settings. Plan changes kick in at the start of your next billing cycle, and you keep full access to your current coloring page generation features until the period ends.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">When do my monthly coloring page credits refresh?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Your credits renew on your subscription anniversary date — not the 1st of the calendar month. Subscribed on the 20th? Your coloring page credits reset on the 20th every month. Check your next renewal date in Account → Billing Management.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">I accidentally purchased the wrong plan — can I get a refund?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Contact our support team at <a href="mailto:support@ipage.ai">support@ipage.ai</a> and reference our Refund Policy for eligibility and next steps. We'll review your case promptly and help you move to the coloring page plan that best fits your needs.</p>
+        </div></div>
+      </div>
+
+      <div class="faq-card">
+        <button class="faq-question">Do unused credits roll over when my subscription renews?
+          <span class="faq-icon-wrap"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+        </button>
+        <div class="faq-answer"><div class="faq-answer-inner">
+          <p>Monthly plan credits expire at the end of each billing cycle — unused coloring page credits don't carry over to the next month. Credits from separately purchased add-on packs follow different rules and are not subject to monthly expiry.</p>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<script>
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.faq-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('.faq-question').forEach(q => {
+    q.addEventListener('click', () => {
+      const answer = q.nextElementSibling;
+      const isOpen = q.classList.contains('open');
+      q.closest('.faq-panel').querySelectorAll('.faq-question.open').forEach(oq => {
+        oq.classList.remove('open');
+        oq.nextElementSibling.style.maxHeight = null;
+      });
+      if (!isOpen) {
+        q.classList.add('open');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
+    });
+  });
+</script>
+</body>
+</html>
